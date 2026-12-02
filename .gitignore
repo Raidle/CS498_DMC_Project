@@ -1,0 +1,12 @@
+# Kaggle API token: it's a password
+kaggle.json
+
+# raw data is 6.6 GB; everyone downloads it from Kaggle
+data/
+Eurovision*.json
+*.zip
+
+# Python and macOS clutter
+venv/
+__pycache__/
+.DS_Store
