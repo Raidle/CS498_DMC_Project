@@ -4,6 +4,8 @@ Loads the 2018 Eurovision tweets (Kaggle, files 3–10) into one MongoDB `tweets
 from a small web page. Everything (MongoDB, the loader, the web page) runs on the GCP VM `eurovision-tweets` (zone `us-central1-a`).
 MongoDB and the web page only listen inside the VM; we reach the page through an SSH tunnel.
 
+Repo: https://github.com/Raidle/CS498_DMC_Project
+
 ## What changed from the Stage 2 design
 
 The data model and indexes are the same. The loader now reads `extended_tweet`, so long tweets keep their full text and
@@ -55,7 +57,7 @@ GitHub username and a personal access token (GitHub → Settings → Developer s
 not your password.
 
 ```bash
-git clone <repo-url> ~/project
+git clone https://github.com/Raidle/CS498_DMC_Project.git ~/project
 ```
 
 The Kaggle token isn't in the repo, so copy it up from your laptop (kaggle.com → Settings → API → Create New Token).
