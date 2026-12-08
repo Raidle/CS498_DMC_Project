@@ -41,7 +41,7 @@ so each of us clones the repo into our own `~/project` (see below).
 
 ## Set up the VM from scratch
 
-VM: e2-medium, Ubuntu 24.04, 50 GB disk. On the VM, install MongoDB:
+VM: e2-standard-2, Ubuntu 24.04, 50 GB disk. On the VM, install MongoDB:
 
 ```bash
 # check MongoDB's "Install on Ubuntu" page if the version below is outdated
@@ -82,6 +82,23 @@ done
 unzip -o '*.zip'
 ls -lh                                      # Eurovision3.json ... Eurovision10.json, about 6.6 GB
 ```
+
+## Data cleaning
+
+`loader.py` cleans each line before inserting it:
+
+- Skips lines that aren't tweets (the files have 74,189 `{"limit": ...}` notices from Twitter's API) and broken JSON.
+- Uses the tweet id as `_id`, so a tweet that appears twice (459 in files 3–10) is stored once.
+- Keeps only the fields the queries need: id, date, text, 4 user fields (id, name, screen_name, verified),
+  the two reply ids, hashtags and country. Everything else (media, follower counts, profile images, ...) is dropped.
+- Reads `extended_tweet` for tweets over 140 characters, so they keep their full text and all hashtags.
+  For retweets, hashtags come from the original tweet.
+- Lower-cases hashtags and removes repeats, so #Eurovision and #eurovision count as one.
+- Moves `place.country` to a top-level `country` field (null if the tweet has no place).
+- Turns `created_at` into a real date so Q1 can sort by time.
+- Adds a `type` field: retweet, quote, reply or simple (none of the others).
+
+Result: 1,217,020 tweets loaded out of 1,217,479 tweet records (99.96%; the rest are duplicates).
 
 ## Load the data
 
@@ -132,6 +149,22 @@ tmux attach -t app          # then Ctrl+C, python3 app.py, Ctrl+B then D
 
 **If the page doesn't load:** "connection refused" in the browser means the tunnel window is closed, so reconnect.
 An empty page plus `connect failed: Connection refused` in the tunnel window means `app.py` isn't running on the VM, so do step 2.
+
+## Running each query
+
+Each button on the page runs one function in `queries.py`. The result shows as a table, with the row count
+and run time. With "Show the query plan" ticked, the same button shows MongoDB's `explain()` output instead.
+
+| Button | Function | What it returns |
+|---|---|---|
+| Q1 Thread of tweets by blcklcfr | `q1` | Every tweet in blcklcfr's reply threads, oldest first |
+| Q2 Country with the most tweets | `q2` | The top country and its tweet count |
+| Q3 User with the most tweets | `q3` | The top user (grouped by user id) and their tweet count |
+| Q4 Top 100 hashtags | `q4` | The 100 most used hashtags with counts |
+| Q5 Groups of 3 users who all replied to each other | `q5` | Every group of 3 users where each pair replied to each other |
+| Q6 Tweet type percentages for verified users | `q6` | For each verified user: total tweets and % reply, retweet, quote, simple |
+
+You can also open a query directly: http://localhost:8000/?q=4 runs Q4, and http://localhost:8000/?q=4&plan=1 shows its plan.
 
 ## Run locally instead
 
